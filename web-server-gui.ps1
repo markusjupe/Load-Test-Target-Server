@@ -919,7 +919,7 @@ function Show-AppInfo {
     $dlg.MaximizeBox = $false
     $dlg.MinimizeBox = $false
     $dlg.ShowInTaskbar = $false
-    $dlg.ClientSize = New-Object System.Drawing.Size(420, 230)
+    $dlg.ClientSize = New-Object System.Drawing.Size(460, 396)
     $dlg.BackColor = $ColBack
     $dlg.ForeColor = $ColText
     $dlg.Font = $form.Font
@@ -938,22 +938,43 @@ function Show-AppInfo {
     $lblVersion.AutoSize = $true
     $dlg.Controls.Add($lblVersion)
 
+    $divider = New-Object System.Windows.Forms.Panel
+    $divider.BackColor = $ColBorder
+    $divider.Location = New-Object System.Drawing.Point(20, 82)
+    $divider.Size = New-Object System.Drawing.Size(420, 1)
+    $dlg.Controls.Add($divider)
+
+    $lblFeatHead = New-Object System.Windows.Forms.Label
+    $lblFeatHead.Text = 'Features'
+    $lblFeatHead.Font = New-Object System.Drawing.Font($form.Font.FontFamily, 10, [System.Drawing.FontStyle]::Bold)
+    $lblFeatHead.Location = New-Object System.Drawing.Point(20, 94)
+    $lblFeatHead.AutoSize = $true
+    $dlg.Controls.Add($lblFeatHead)
+
     $lblText = New-Object System.Windows.Forms.Label
-    $lblText.Text = 'High-performance static web server with a Windows Forms control panel: live CPU, throughput, ping and jitter charts, a bandwidth limit, HTTP and HTTPS. Runs on Windows PowerShell 5.1 and PowerShell 7.'
-    $lblText.Location = New-Object System.Drawing.Point(20, 88)
-    $lblText.Size = New-Object System.Drawing.Size(380, 70)
+    $lblText.Text = (@(
+        'Serves static files over HTTP and HTTPS (self-signed certificate or PFX file)',
+        'Live charts: CPU, per-core CPU, throughput, ping and jitter',
+        'Throughput gauge and an optional bandwidth limit in MB/s',
+        'Choice of listen address, port and worker threads, with a request log',
+        'Generates test files of 1, 10, 100 and 1000 MB for download tests',
+        'Runs on Windows PowerShell 5.1 and PowerShell 7'
+    ) | ForEach-Object { [string][char]0x2022 + '  ' + $_ }) -join "`n"
+    $lblText.Location = New-Object System.Drawing.Point(20, 120)
+    $lblText.Size = New-Object System.Drawing.Size(420, 170)
     $dlg.Controls.Add($lblText)
 
     $lblAuthor = New-Object System.Windows.Forms.Label
     $lblAuthor.Text = 'Author: Markus Jupe'
-    $lblAuthor.Location = New-Object System.Drawing.Point(20, 170)
+    $lblAuthor.Location = New-Object System.Drawing.Point(20, 350)
+    $lblAuthor.ForeColor = $ColMuted
     $lblAuthor.AutoSize = $true
     $dlg.Controls.Add($lblAuthor)
 
     $btnOk = New-Object System.Windows.Forms.Button
     $btnOk.Text = 'OK'
     $btnOk.Size = New-Object System.Drawing.Size(90, 28)
-    $btnOk.Location = New-Object System.Drawing.Point(310, 186)
+    $btnOk.Location = New-Object System.Drawing.Point(350, 344)
     $btnOk.FlatStyle = 'Flat'
     $btnOk.BackColor = $ColField
     $btnOk.ForeColor = $ColText
