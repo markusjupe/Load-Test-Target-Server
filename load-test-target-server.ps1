@@ -1,9 +1,9 @@
 #Requires -Version 5.1
 <#
-web-server-load-test-target.ps1 - high-performance static web server with a Windows Forms window.
+load-test-target-server.ps1 - high-performance static web server with a Windows Forms window.
 Runs on Windows PowerShell 5.1 and on PowerShell 7 (Windows).
 
-  powershell -ExecutionPolicy Bypass -File .\web-server-load-test-target.ps1
+  powershell -ExecutionPolicy Bypass -File .\load-test-target-server.ps1
 
 The server runs inside this window. Choose the listen address, port and root folder, optionally
 "Use HTTPS (TLS)", then press Start. Closing the window stops the server.
@@ -31,8 +31,8 @@ $DefaultRoot   = Join-Path $PSScriptRoot 'www'
 $CertDir       = Join-Path $PSScriptRoot 'certs'
 $LocalBinds    = @('127.0.0.1', 'localhost', '::1', '[::1]')
 $SslAppId      = '{5b2e7c1a-3f4d-4a8e-9c61-2d7f0b8e4a13}'   # identifies this app in the HTTP.SYS certificate bindings
-$CertFriendly  = 'Web Server - Load Test Target self-signed'
-$AppName       = 'Web Server - Load Test Target'
+$CertFriendly  = 'Load Test Target Server self-signed'
+$AppName       = 'Load Test Target Server'
 $AppVersion    = '1.0.0'
 
 if (-not ('WebStats' -as [type])) {
@@ -255,7 +255,7 @@ function Start-ServerCore([string]$Bind, [int]$Port, [string]$Root, [bool]$Tls, 
     $rootFull = [IO.Path]::GetFullPath($Root).TrimEnd([IO.Path]::DirectorySeparatorChar)
     if (-not (Test-Path -LiteralPath $rootFull)) { New-Item -ItemType Directory -Path $rootFull | Out-Null }
     if (-not (Test-Path -LiteralPath (Join-Path $rootFull 'index.html'))) {
-        Set-Content -Path (Join-Path $rootFull 'index.html') -Value '<!doctype html><meta charset="utf-8"><title>Web Server - Load Test Target</title><h1>It works</h1>' -Encoding utf8
+        Set-Content -Path (Join-Path $rootFull 'index.html') -Value '<!doctype html><meta charset="utf-8"><title>Load Test Target Server</title><h1>It works</h1>' -Encoding utf8
     }
     $rootPrefix = $rootFull + [IO.Path]::DirectorySeparatorChar
 
@@ -384,7 +384,7 @@ function Save-CertificateFile {
     try {
         $cert = Get-TlsCertificate
         New-Item -ItemType Directory -Force -Path $CertDir | Out-Null
-        $file = Join-Path $CertDir 'web-server-load-test-target.cer'
+        $file = Join-Path $CertDir 'load-test-target-server.cer'
         Export-Certificate -Cert $cert -FilePath $file -Type CERT | Out-Null
         Show-Message ("Saved the certificate to:`n$file`n`nInstall it in 'Trusted Root Certification Authorities' to stop the browser warning.")
     }
@@ -437,7 +437,7 @@ $SampleWriter = {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Web Server - Load Test Target - Downloads</title>
+<title>Load Test Target Server - Downloads</title>
 <style>
   body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #0c182c; color: #e6f0ff; }
   main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem; }
@@ -460,7 +460,7 @@ $SampleWriter = {
 <header>
 {{LOGO}}
 <div>
-<h1>Web Server - Load Test Target</h1>
+<h1>Load Test Target Server</h1>
 <p class="sub">Download test files</p>
 </div>
 </header>

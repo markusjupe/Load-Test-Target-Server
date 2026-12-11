@@ -1,4 +1,4 @@
-# Web Server - Load Test Target
+# Load Test Target Server
 
 A high-performance static web server for Windows with a graphical control panel. It is a target for load and bandwidth tests: the server runs inside the window, and you choose the listen address, port and root folder, press **Start**, and watch requests, throughput, ping and CPU load live.
 
@@ -6,13 +6,13 @@ A high-performance static web server for Windows with a graphical control panel.
 
 | | |
 |---|---|
-| **Name** | Web Server - Load Test Target |
+| **Name** | Load Test Target Server |
 | **Version** | 1.0.0 |
 | **Author** | Markus Jupe |
 | **Type** | Static web server with Windows Forms GUI (single PowerShell script) |
 | **Runs on** | Windows 10 / 11 with Windows PowerShell 5.1 (`powershell.exe`) or PowerShell 7 (`pwsh`) |
 | **Uses** | `System.Net.HttpListener`, runspace pool workers, WinForms, `netsh http` for HTTPS bindings |
-| **Script** | `web-server-load-test-target.ps1` |
+| **Script** | `load-test-target-server.ps1` |
 
 ## Features
 
@@ -41,7 +41,7 @@ Only `GET` and `HEAD` are accepted; other methods return 405.
 ## Quick start
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\web-server-load-test-target.ps1
+powershell -ExecutionPolicy Bypass -File .\load-test-target-server.ps1
 ```
 
 1. Choose **Listen on** (`127.0.0.1` works without Administrator rights).
@@ -58,7 +58,7 @@ Tick **Use HTTPS (TLS)** and choose a certificate:
 - **Self-signed (created automatically):** created once for `localhost` and this computer's name, then reused.
 - **PFX file:** pick the file and enter its password.
 
-HTTPS needs Administrator rights, because the certificate is bound to the port with `netsh http add sslcert`. Browsers warn about a self-signed certificate until you install the saved `certs\web-server-load-test-target.cer` in *Trusted Root Certification Authorities*.
+HTTPS needs Administrator rights, because the certificate is bound to the port with `netsh http add sslcert`. Browsers warn about a self-signed certificate until you install the saved `certs\load-test-target-server.cer` in *Trusted Root Certification Authorities*.
 
 ## Listening on other addresses
 
@@ -75,7 +75,7 @@ Press **Prepare files (Bandwidth files and index.html)**. The files are written 
 ## Folder layout
 
 ```
-web-server-load-test-target.ps1   the server and its window (the only script)
+load-test-target-server.ps1   the server and its window (the only script)
 www/                              default root folder; index.html is the download page
 www/bandwidth/                    generated test files (ignored by git)
 certs/                            exported certificates (ignored by git)
@@ -83,7 +83,7 @@ certs/                            exported certificates (ignored by git)
 
 ## Requirements and limits
 
-- Works in Windows PowerShell 5.1 and in PowerShell 7 on Windows. Run it with `pwsh -File .\web-server-load-test-target.ps1` for PowerShell 7.
+- Works in Windows PowerShell 5.1 and in PowerShell 7 on Windows. Run it with `pwsh -File .\load-test-target-server.ps1` for PowerShell 7.
 - HTTPS and the Administrator relaunch are the parts least covered by testing so far.
 - The server runs in the window's process, so it stops when the window closes.
 - Written for a single machine; there is no authentication, so only publish what you intend to share.
