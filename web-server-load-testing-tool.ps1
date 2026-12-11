@@ -923,9 +923,9 @@ $btnRelaunch = New-Button 'Relaunch as Administrator' 12 278 190
 foreach ($b in @($btnStart, $btnStop, $btnOpen, $btnSamples, $btnRelaunch)) { $form.Controls.Add($b) }
 
 # Bandwidth limit in MB/s (0 = unlimited). Can be changed while the server runs.
-$form.Controls.Add((New-Label 'Limit (MB/s):' 212 281))
+$form.Controls.Add((New-Label 'Realtime Limiter (MB/s):' 212 281))
 $numLimit = New-Object System.Windows.Forms.NumericUpDown
-$numLimit.Location = New-Object System.Drawing.Point(302, 278)
+$numLimit.Location = New-Object System.Drawing.Point(352, 278)
 $numLimit.Size = New-Object System.Drawing.Size(80, 23)
 $numLimit.DecimalPlaces = 1
 $numLimit.Increment = 0.5
@@ -934,7 +934,7 @@ $numLimit.Maximum = 10000
 $numLimit.Value = 0
 $numLimit.Add_ValueChanged({ [Limiter]::SetRate([double]$numLimit.Value) })
 $form.Controls.Add($numLimit)
-$form.Controls.Add((New-Label '0 = unlimited' 390 281))
+$form.Controls.Add((New-Label '0 = unlimited' 438 281))
 
 # Log output on/off. Hiding the log keeps the server running; lines logged while it is off are not shown later.
 $script:LogOn = $true
@@ -1050,7 +1050,7 @@ function Show-AppInfo {
     [void]$dlg.ShowDialog($form)
     $dlg.Dispose()
 }
-$btnAbout = New-Button 'About' 500 278 100
+$btnAbout = New-Button 'About' 522 278 78
 $btnAbout.Add_Click({ Show-AppInfo })
 $form.Controls.Add($btnAbout)
 
