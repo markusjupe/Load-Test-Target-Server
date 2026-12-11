@@ -1,6 +1,7 @@
 #Requires -Version 5.1
 <#
-web-server-gui.ps1 - high-performance static web server with a Windows Forms window (PowerShell 5.1).
+web-server-gui.ps1 - high-performance static web server with a Windows Forms window.
+Runs on Windows PowerShell 5.1 and on PowerShell 7 (Windows).
 
   powershell -ExecutionPolicy Bypass -File .\web-server-gui.ps1
 
@@ -11,6 +12,16 @@ HTTPS: without a PFX file a self-signed certificate is created (localhost + this
 reused. TLS needs Administrator rights, because the certificate is bound to the port with netsh.
 #>
 param([switch]$SelfTest)   # test mode: start the server on port 8091 (HTTP) and 8443 (HTTPS, Administrator only), check it, stop, exit
+
+# WinForms needs a single-threaded apartment (STA). PowerShell 7 can start MTA, so restart
+# this script in the same host with -STA and run it there; the GUI then runs in that process.
+if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
+    $exe = (Get-Process -Id $PID).Path
+    $childArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', ('"' + $PSCommandPath + '"'))
+    if ($SelfTest) { $childArgs += '-SelfTest' }
+    & $exe @childArgs
+    return
+}
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -140,6 +151,16 @@ function Test-Admin {
     return ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
+# GET over HTTPS to a self-signed certificate: Windows PowerShell 5.1 and PowerShell 7 handle the check differently.
+function Get-HttpsText([string]$Uri) {
+    if ($PSVersionTable.PSEdition -eq 'Core') {
+        return (Invoke-WebRequest -UseBasicParsing -SkipCertificateCheck -Uri $Uri -TimeoutSec 5).Content
+    }
+    [System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+    try { return (Invoke-WebRequest -UseBasicParsing -Uri $Uri -TimeoutSec 5).Content }
+    finally { [System.Net.ServicePointManager]::ServerCertificateValidationCallback = $null }
+}
+
 function Test-Running {
     return ($null -ne $script:Listener) -and $script:Listener.IsListening
 }
@@ -264,7 +285,7 @@ function Get-PortValue {
     return 0
 }
 
-function Fill-Addresses {
+function Initialize-Addresses {
     $cmbAddr.Items.Clear()
     [void]$cmbAddr.Items.Add('127.0.0.1   (this machine only)')
     [void]$cmbAddr.Items.Add('*   (all interfaces)')
@@ -281,7 +302,7 @@ function Fill-Addresses {
 
 function Restart-Elevated {
     try {
-        Start-Process -FilePath 'powershell.exe' -Verb RunAs `
+        Start-Process -FilePath (Get-Process -Id $PID).Path -Verb RunAs `
             -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'))
         $script:AllowClose = $true
         $form.Close()
@@ -758,7 +779,7 @@ $rbSelf.Add_CheckedChanged({ Update-View })
 $rbPfx.Add_CheckedChanged({ Update-View })
 
 $form.Add_FormClosing({
-    param($sender, $e)
+    param($source, $e)
     if ((Test-Running) -and -not $script:AllowClose) {
         $answer = [System.Windows.Forms.MessageBox]::Show('The server is running. Stop it and close the window?', 'web-server', 'YesNo', 'Question')
         if ($answer -ne 'Yes') { $e.Cancel = $true; return }
@@ -833,7 +854,7 @@ $txtLog.ForeColor = $ColText
 
 # ---------- start-up ----------
 
-Fill-Addresses
+Initialize-Addresses
 Initialize-Counters
 $pnlCpu.Add_Paint({
     param($s, $e)
@@ -883,9 +904,7 @@ if ($SelfTest) {
             $cert = Get-TlsCertificate
             Start-ServerCore '127.0.0.1' 8443 $DefaultRoot $true $cert 16
             Start-Sleep -Milliseconds 300
-            [System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
-            $results += 'https health: ' + (Invoke-WebRequest -UseBasicParsing -Uri 'https://127.0.0.1:8443/health' -TimeoutSec 5).Content
-            [System.Net.ServicePointManager]::ServerCertificateValidationCallback = $null
+            $results += 'https health: ' + (Get-HttpsText 'https://127.0.0.1:8443/health')
             Stop-ServerCore
             $results += 'https stopped: ' + (-not (Test-Running))
         }

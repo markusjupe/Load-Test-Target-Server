@@ -11,7 +11,7 @@ A high-performance static web server for Windows with a graphical control panel.
 | **Name** | web-server |
 | **Version** | 1.0.0 |
 | **Type** | Static web server with Windows Forms GUI (single PowerShell script) |
-| **Runs on** | Windows 10 / 11 with Windows PowerShell 5.1 (`powershell.exe`) |
+| **Runs on** | Windows 10 / 11 with Windows PowerShell 5.1 (`powershell.exe`) or PowerShell 7 (`pwsh`) |
 | **Uses** | `System.Net.HttpListener`, runspace pool workers, WinForms, `netsh http` for HTTPS bindings |
 | **Script** | `web-server-gui.ps1` |
 
@@ -81,6 +81,7 @@ docs/screenshot.png  screenshot for this README
 
 ## Requirements and limits
 
-- Windows PowerShell 5.1 only; PowerShell 7 is not targeted.
+- Works in Windows PowerShell 5.1 and in PowerShell 7 on Windows. Run it with `pwsh -File .\web-server-gui.ps1` for PowerShell 7.
+- HTTPS and the Administrator relaunch are the parts least covered by testing so far.
 - The server runs in the window's process, so it stops when the window closes.
 - Written for a single machine; there is no authentication, so only publish what you intend to share.
