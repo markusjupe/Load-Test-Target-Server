@@ -14,6 +14,8 @@ A high-performance static web server for Windows with a graphical control panel.
 | **Uses** | `System.Net.HttpListener`, runspace pool workers, WinForms, `netsh http` for HTTPS bindings |
 | **Script** | `load-test-target-server.ps1` |
 
+![About dialog](docs/about.png)
+
 ## Features
 
 - **Serves static files** from any folder, with `index.html` for directory requests.
