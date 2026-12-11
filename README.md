@@ -1,5 +1,7 @@
 # Load Test Target Server
 
+![Load Test Target Server window](docs/screenshot.png)
+
 A high-performance static web server for Windows with a graphical control panel. It is a target for load and bandwidth tests: the server runs inside the window, and you choose the listen address, port and root folder, press **Start**, and watch requests, throughput, ping and CPU load live.
 
 ## About
