@@ -643,6 +643,52 @@ function Show-Gauge($g, [System.Drawing.Rectangle]$rect, [double]$value, [double
     $mutedBrush.Dispose()
 }
 
+# Ping: time to open a TCP connection to the server's own port (measured by this window, once a second).
+$script:HistPing  = New-Object 'System.Collections.Generic.List[double]'
+$script:PingFails = 0
+
+function Get-PingTarget {
+    $b = $script:Bind
+    if ($b -in '*', '+', '0.0.0.0', 'localhost', '') { return '127.0.0.1' }
+    if ($b -eq '::') { return '::1' }
+    return $b
+}
+
+function Measure-Ping {
+    if (-not (Test-Running)) { return }
+    $tcp = $null
+    $ms = -1.0
+    try {
+        $ip = [System.Net.IPAddress]::Parse((Get-PingTarget))
+        $tcp = New-Object System.Net.Sockets.TcpClient($ip.AddressFamily)
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        $ar = $tcp.BeginConnect($ip, $script:Port, $null, $null)
+        if ($ar.AsyncWaitHandle.WaitOne(300) -and $tcp.Connected) {
+            $tcp.EndConnect($ar)
+            $ms = $sw.Elapsed.TotalMilliseconds
+        }
+    }
+    catch { $ms = -1.0 }
+    finally { if ($tcp) { $tcp.Close() } }
+
+    if ($ms -ge 0) { Add-Sample $script:HistPing $ms } else { $script:PingFails++ }
+}
+
+# Last value, average and jitter. Jitter = average change between consecutive pings (last 30 samples).
+function Get-PingStats {
+    $vals = @($script:HistPing | Select-Object -Last 30)
+    $stats = @{ Last = 0.0; Avg = 0.0; Jitter = 0.0 }
+    if ($vals.Count -eq 0) { return $stats }
+    $stats.Last = [double]$vals[-1]
+    $stats.Avg = [double](($vals | Measure-Object -Average).Average)
+    if ($vals.Count -ge 2) {
+        $diffs = @()
+        for ($i = 1; $i -lt $vals.Count; $i++) { $diffs += [Math]::Abs($vals[$i] - $vals[$i - 1]) }
+        $stats.Jitter = [double](($diffs | Measure-Object -Average).Average)
+    }
+    return $stats
+}
+
 function New-ChartPanel([int]$X, [int]$Y, [int]$W, [int]$H) {
     $p = New-Object System.Windows.Forms.Panel
     $p.Location = New-Object System.Drawing.Point($X, $Y)
@@ -790,10 +836,11 @@ $lblFooter.ForeColor = [System.Drawing.Color]::DimGray
 $lblFooter.Anchor = 'Bottom, Left'
 $form.Controls.Add($lblFooter)
 
-$pnlCpu   = New-ChartPanel 612 12 376 150
-$pnlNet   = New-ChartPanel 612 170 376 130
-$pnlCores = New-ChartPanel 612 308 376 268
-foreach ($p in @($pnlCpu, $pnlNet, $pnlCores)) { $form.Controls.Add($p) }
+$pnlCpu   = New-ChartPanel 612 12 376 130
+$pnlNet   = New-ChartPanel 612 150 376 120
+$pnlPing  = New-ChartPanel 612 278 376 120
+$pnlCores = New-ChartPanel 612 406 376 170
+foreach ($p in @($pnlCpu, $pnlNet, $pnlPing, $pnlCores)) { $form.Controls.Add($p) }
 
 # ---------- wiring ----------
 
@@ -845,6 +892,8 @@ $timer.Add_Tick({
     Update-Log
     Update-Samples
     Update-Metrics
+    Measure-Ping
+    $pnlPing.Invalidate()
     $pnlCpu.Invalidate()
     $pnlNet.Invalidate()
     $pnlCores.Invalidate()
@@ -926,6 +975,17 @@ $pnlNet.Add_Paint({
         @{ Name = 'sent'; Data = $script:HistNet; Color = [System.Drawing.Color]::Khaki }
     ) $maxY
     Show-Gauge $e.Graphics (New-Object System.Drawing.Rectangle(($w - $gaugeW), 0, $gaugeW, $h)) $script:LastMbps $maxY 'MB/s'
+})
+$pnlPing.Add_Paint({
+    param($s, $e)
+    $st = Get-PingStats
+    $peak = 0
+    if ($script:HistPing.Count -gt 0) { $peak = ($script:HistPing | Measure-Object -Maximum).Maximum }
+    $maxY = [Math]::Max(1, [Math]::Ceiling($peak * 1.3))
+    $title = 'Ping {0:N2} ms   jitter {1:N2} ms   avg {2:N2} ms   failed {3}' -f $st.Last, $st.Jitter, $st.Avg, $script:PingFails
+    Show-LineChart $e.Graphics $s.ClientRectangle $title @(
+        @{ Name = 'TCP connect'; Data = $script:HistPing; Color = [System.Drawing.Color]::Plum }
+    ) $maxY
 })
 $pnlCores.Add_Paint({
     param($s, $e)

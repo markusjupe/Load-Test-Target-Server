@@ -21,7 +21,7 @@ A high-performance static web server for Windows with a graphical control panel.
 - **Multi-CPU:** request handling runs on a pool of worker runspaces. The default is 4 workers per logical CPU (up to 256); change it with the *Workers* setting.
 - **Caching:** files up to 8 MB are cached in memory and revalidated by last-write time; larger files are streamed.
 - **HTTP or HTTPS (TLS):** use a self-signed certificate created automatically, or your own `.pfx` file. The certificate can be saved as `.cer` for trust.
-- **Live charts:** server and system CPU, throughput in MB/s with a gauge for the current rate, and CPU usage for each logical core.
+- **Live charts:** server and system CPU, throughput in MB/s with a gauge for the current rate, ping (TCP connect time to the server's own port) with jitter, and CPU usage for each logical core.
 - **Request log:** one line per request with method, status and path.
 - **Bandwidth test files:** creates random-data files (1, 10, 100 and 1000 MB) in `www\bandwidth`, so compression cannot shorten transfers.
 - **Administrator relaunch:** one button restarts the window elevated when a bind address or HTTPS needs it.
