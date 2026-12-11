@@ -1,6 +1,6 @@
-# web-server
+# Web-Server Load Testing Tool
 
-![web-server window](docs/screenshot.png)
+![Web-Server Load Testing Tool window](docs/screenshot.png)
 
 A high-performance static web server for Windows with a graphical control panel. The server runs inside the window: choose the listen address, port and root folder, press **Start**, and watch requests, throughput and CPU load live.
 
@@ -8,7 +8,7 @@ A high-performance static web server for Windows with a graphical control panel.
 
 | | |
 |---|---|
-| **Name** | web-server |
+| **Name** | Web-Server Load Testing Tool |
 | **Version** | 1.0.0 |
 | **Type** | Static web server with Windows Forms GUI (single PowerShell script) |
 | **Runs on** | Windows 10 / 11 with Windows PowerShell 5.1 (`powershell.exe`) or PowerShell 7 (`pwsh`) |

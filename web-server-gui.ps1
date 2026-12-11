@@ -32,6 +32,8 @@ $CertDir       = Join-Path $PSScriptRoot 'certs'
 $LocalBinds    = @('127.0.0.1', 'localhost', '::1', '[::1]')
 $SslAppId      = '{5b2e7c1a-3f4d-4a8e-9c61-2d7f0b8e4a13}'   # identifies this app in the HTTP.SYS certificate bindings
 $CertFriendly  = 'web-server self-signed'
+$AppName       = 'Web-Server Load Testing Tool'
+$AppVersion    = '1.0.0'
 
 if (-not ('WebStats' -as [type])) {
     Add-Type -TypeDefinition @'
@@ -311,7 +313,7 @@ function Stop-ServerCore {
 # ---------- helpers for the window ----------
 
 function Show-Message([string]$Text, [string]$Icon = 'Information') {
-    [void][System.Windows.Forms.MessageBox]::Show($Text, 'web-server', 'OK', $Icon)
+    [void][System.Windows.Forms.MessageBox]::Show($Text, $AppName, 'OK', $Icon)
 }
 
 function Get-BindText {
@@ -746,7 +748,7 @@ function New-ChartPanel([int]$X, [int]$Y, [int]$W, [int]$H) {
 # ---------- form ----------
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'web-server'
+$form.Text = $AppName
 $form.StartPosition = 'CenterScreen'
 $form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 $form.ClientSize = New-Object System.Drawing.Size(1000, 620)
@@ -907,6 +909,14 @@ $lblFooter.ForeColor = [System.Drawing.Color]::DimGray
 $lblFooter.Anchor = 'Bottom, Left'
 $form.Controls.Add($lblFooter)
 
+# About: name, version and what the tool runs on.
+function Show-AppInfo {
+    Show-Message ("{0}`nVersion {1}`n`nHigh-performance static web server with a Windows Forms control panel: live CPU, throughput, ping and jitter charts, a bandwidth limit, HTTP and HTTPS.`n`nRuns on Windows PowerShell 5.1 and PowerShell 7.`nScript: web-server-gui.ps1" -f $AppName, $AppVersion)
+}
+$btnAbout = New-Button 'About' 500 278 100
+$btnAbout.Add_Click({ Show-AppInfo })
+$form.Controls.Add($btnAbout)
+
 $pnlCpu   = New-ChartPanel 612 12 376 130
 $pnlNet   = New-ChartPanel 612 150 376 120
 $pnlPing  = New-ChartPanel 612 278 376 120
@@ -950,7 +960,7 @@ $rbPfx.Add_CheckedChanged({ Update-View })
 $form.Add_FormClosing({
     param($source, $e)
     if ((Test-Running) -and -not $script:AllowClose) {
-        $answer = [System.Windows.Forms.MessageBox]::Show('The server is running. Stop it and close the window?', 'web-server', 'YesNo', 'Question')
+        $answer = [System.Windows.Forms.MessageBox]::Show('The server is running. Stop it and close the window?', $AppName, 'YesNo', 'Question')
         if ($answer -ne 'Yes') { $e.Cancel = $true; return }
     }
     Stop-ServerCore
