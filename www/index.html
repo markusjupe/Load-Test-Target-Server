@@ -1,0 +1,36 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>web-server - downloads</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.6rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid #ddd; }
+  th { font-size: .85rem; text-transform: uppercase; color: #666; }
+  a.button { display: inline-block; padding: .35rem .9rem; background: #1565c0; color: #fff; border-radius: 4px; text-decoration: none; }
+  a.button:hover { background: #0d47a1; }
+  .note { color: #666; font-size: .9rem; margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<h1>Bandwidth test files</h1>
+<p>Random data, so compression cannot shorten the transfer. Click a link to download.</p>
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Size</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1mb.bin</td><td>1 MB</td><td><a class="button" href="bandwidth/1mb.bin" download>Download</a></td></tr>
+    <tr><td>10mb.bin</td><td>10 MB</td><td><a class="button" href="bandwidth/10mb.bin" download>Download</a></td></tr>
+    <tr><td>100mb.bin</td><td>100 MB</td><td><a class="button" href="bandwidth/100mb.bin" download>Download</a></td></tr>
+    <tr><td>1000mb.bin</td><td>1000 MB</td><td><a class="button" href="bandwidth/1000mb.bin" download>Download</a></td></tr>
+  </tbody>
+</table>
+
+<p class="note">Server status: <a href="health">/health</a> &middot; <a href="stats">/stats</a></p>
+</body>
+</html>

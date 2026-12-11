@@ -1,0 +1,16 @@
+# Generated test files (over 1 GB) - create them in the GUI when needed
+www/bandwidth/
+*.bin
+
+# Certificates and keys - never commit
+certs/
+*.pfx
+*.p12
+*.cer
+
+# Logs and editor/OS files
+logs/
+*.log
+.vscode/
+Thumbs.db
+desktop.ini
