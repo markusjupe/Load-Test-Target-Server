@@ -912,7 +912,59 @@ $form.Controls.Add($lblFooter)
 
 # About: name, version and what the tool runs on.
 function Show-AppInfo {
-    Show-Message ("{0}`nVersion {1}`n`nHigh-performance static web server with a Windows Forms control panel: live CPU, throughput, ping and jitter charts, a bandwidth limit, HTTP and HTTPS.`n`nRuns on Windows PowerShell 5.1 and PowerShell 7.`nScript: web-server-gui.ps1" -f $AppName, $AppVersion)
+    $dlg = New-Object System.Windows.Forms.Form
+    $dlg.Text = 'About'
+    $dlg.StartPosition = 'CenterParent'
+    $dlg.FormBorderStyle = 'FixedDialog'
+    $dlg.MaximizeBox = $false
+    $dlg.MinimizeBox = $false
+    $dlg.ShowInTaskbar = $false
+    $dlg.ClientSize = New-Object System.Drawing.Size(420, 230)
+    $dlg.BackColor = $ColBack
+    $dlg.ForeColor = $ColText
+    $dlg.Font = $form.Font
+
+    $lblName = New-Object System.Windows.Forms.Label
+    $lblName.Text = $AppName
+    $lblName.Font = New-Object System.Drawing.Font($form.Font.FontFamily, 13, [System.Drawing.FontStyle]::Bold)
+    $lblName.Location = New-Object System.Drawing.Point(20, 18)
+    $lblName.AutoSize = $true
+    $dlg.Controls.Add($lblName)
+
+    $lblVersion = New-Object System.Windows.Forms.Label
+    $lblVersion.Text = "Version $AppVersion"
+    $lblVersion.ForeColor = $ColMuted
+    $lblVersion.Location = New-Object System.Drawing.Point(20, 56)
+    $lblVersion.AutoSize = $true
+    $dlg.Controls.Add($lblVersion)
+
+    $lblText = New-Object System.Windows.Forms.Label
+    $lblText.Text = 'High-performance static web server with a Windows Forms control panel: live CPU, throughput, ping and jitter charts, a bandwidth limit, HTTP and HTTPS. Runs on Windows PowerShell 5.1 and PowerShell 7.'
+    $lblText.Location = New-Object System.Drawing.Point(20, 88)
+    $lblText.Size = New-Object System.Drawing.Size(380, 70)
+    $dlg.Controls.Add($lblText)
+
+    $lblAuthor = New-Object System.Windows.Forms.Label
+    $lblAuthor.Text = 'Author: Markus Jupe'
+    $lblAuthor.Location = New-Object System.Drawing.Point(20, 170)
+    $lblAuthor.AutoSize = $true
+    $dlg.Controls.Add($lblAuthor)
+
+    $btnOk = New-Object System.Windows.Forms.Button
+    $btnOk.Text = 'OK'
+    $btnOk.Size = New-Object System.Drawing.Size(90, 28)
+    $btnOk.Location = New-Object System.Drawing.Point(310, 186)
+    $btnOk.FlatStyle = 'Flat'
+    $btnOk.BackColor = $ColField
+    $btnOk.ForeColor = $ColText
+    $btnOk.FlatAppearance.BorderColor = $ColBorder
+    $btnOk.FlatAppearance.MouseOverBackColor = $ColHover
+    $btnOk.DialogResult = 'OK'
+    $dlg.Controls.Add($btnOk)
+    $dlg.AcceptButton = $btnOk
+
+    [void]$dlg.ShowDialog($form)
+    $dlg.Dispose()
 }
 $btnAbout = New-Button 'About' 500 278 100
 $btnAbout.Add_Click({ Show-AppInfo })
