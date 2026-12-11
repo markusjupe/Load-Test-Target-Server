@@ -592,6 +592,57 @@ function Show-CoreChart($g, [System.Drawing.Rectangle]$rect) {
     $mutedBrush.Dispose()
 }
 
+# Semicircular gauge: the needle and the coloured arc show $value on a scale from 0 to $maxScale.
+function Show-Gauge($g, [System.Drawing.Rectangle]$rect, [double]$value, [double]$maxScale, [string]$unit) {
+    $fill = New-Brush $ColField
+    $g.FillRectangle($fill, $rect)
+    $fill.Dispose()
+
+    $textBrush = New-Brush $ColText
+    $mutedBrush = New-Brush $ColMuted
+    $frac = [Math]::Min(1, [Math]::Max(0, $value / $maxScale))
+    $r = [Math]::Min(($rect.Width - 24) / 2, $rect.Height - 62)
+    $cx = $rect.X + $rect.Width / 2
+    $cy = $rect.Y + 30 + $r
+
+    $g.DrawString('Now', $script:FontSmall, $textBrush, [single]($rect.X + 6), [single]($rect.Y + 4))
+
+    # background arc (top half), then the value arc
+    $back = New-Object System.Drawing.Pen($ColBorder, 10)
+    $g.DrawArc($back, [single]($cx - $r), [single]($cy - $r), [single](2 * $r), [single](2 * $r), 180.0, 180.0)
+    $back.Dispose()
+    $color = if ($frac -ge 0.8) { [System.Drawing.Color]::Orange } else { [System.Drawing.Color]::LightGreen }
+    $arc = New-Object System.Drawing.Pen($color, 10)
+    $g.DrawArc($arc, [single]($cx - $r), [single]($cy - $r), [single](2 * $r), [single](2 * $r), 180.0, [single](180.0 * $frac))
+    $arc.Dispose()
+
+    # needle: angle 180 = scale minimum (left), 360 = scale maximum (right)
+    $theta = [Math]::PI * (1 + $frac)
+    $needleLen = $r - 12
+    $needle = New-Object System.Drawing.Pen($ColText, 2)
+    $g.DrawLine($needle, [single]$cx, [single]$cy, [single]($cx + $needleLen * [Math]::Cos($theta)), [single]($cy + $needleLen * [Math]::Sin($theta)))
+    $needle.Dispose()
+    $hub = New-Brush $ColText
+    $g.FillEllipse($hub, [single]($cx - 4), [single]($cy - 4), 8.0, 8.0)
+    $hub.Dispose()
+
+    # scale ends
+    $g.DrawString('0', $script:FontSmall, $mutedBrush, [single]($cx - $r - 2), [single]($cy + 4))
+    $maxText = [string][int]$maxScale
+    $maxSize = $g.MeasureString($maxText, $script:FontSmall)
+    $g.DrawString($maxText, $script:FontSmall, $mutedBrush, [single]($cx + $r - $maxSize.Width + 2), [single]($cy + 4))
+
+    # value and unit under the hub
+    $valueText = '{0:N2}' -f $value
+    $valueSize = $g.MeasureString($valueText, $script:FontSmall)
+    $g.DrawString($valueText, $script:FontSmall, $textBrush, [single]($cx - $valueSize.Width / 2), [single]($cy + 12))
+    $unitSize = $g.MeasureString($unit, $script:FontSmall)
+    $g.DrawString($unit, $script:FontSmall, $mutedBrush, [single]($cx - $unitSize.Width / 2), [single]($cy + 26))
+
+    $textBrush.Dispose()
+    $mutedBrush.Dispose()
+}
+
 function New-ChartPanel([int]$X, [int]$Y, [int]$W, [int]$H) {
     $p = New-Object System.Windows.Forms.Panel
     $p.Location = New-Object System.Drawing.Point($X, $Y)
@@ -868,9 +919,13 @@ $pnlNet.Add_Paint({
     $peak = 0
     if ($script:HistNet.Count -gt 0) { $peak = ($script:HistNet | Measure-Object -Maximum).Maximum }
     $maxY = [Math]::Max(1, [Math]::Ceiling($peak * 1.2))
-    Show-LineChart $e.Graphics $s.ClientRectangle ('Throughput (MB/s), now {0:N2}' -f $script:LastMbps) @(
+    $gaugeW = 124
+    $w = $s.ClientRectangle.Width
+    $h = $s.ClientRectangle.Height
+    Show-LineChart $e.Graphics (New-Object System.Drawing.Rectangle(0, 0, ($w - $gaugeW), $h)) 'Throughput (MB/s)' @(
         @{ Name = 'sent'; Data = $script:HistNet; Color = [System.Drawing.Color]::Khaki }
     ) $maxY
+    Show-Gauge $e.Graphics (New-Object System.Drawing.Rectangle(($w - $gaugeW), 0, $gaugeW, $h)) $script:LastMbps $maxY 'MB/s'
 })
 $pnlCores.Add_Paint({
     param($s, $e)
