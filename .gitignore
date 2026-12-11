@@ -14,3 +14,6 @@ logs/
 .vscode/
 Thumbs.db
 desktop.ini
+
+# Generated download page - created by "Prepare files" in the app
+www/index.html

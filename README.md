@@ -60,23 +60,15 @@ Tick **Use HTTPS (TLS)** and choose a certificate:
 
 HTTPS needs Administrator rights, because the certificate is bound to the port with `netsh http add sslcert`. Browsers warn about a self-signed certificate until you install the saved `certs\load-test-target-server.cer` in *Trusted Root Certification Authorities*.
 
-## Listening on other addresses
-
-Addresses other than `127.0.0.1` need Administrator rights, or a one-time URL reservation in an Administrator shell:
-
-```
-netsh http add urlacl url=http://IP-ADDRESS:8080/ user=DOMAIN\USER
-```
-
 ## Bandwidth test files
 
-Press **Prepare files (Bandwidth files and index.html)**. The files are written to `www\bandwidth\` as `1mb.bin`, `10mb.bin`, `100mb.bin` and `1000mb.bin`, and `www\index.html` is created with a download link for each one. The bandwidth files are not committed to git (see `.gitignore`); `index.html` is.
+Press **Prepare files (Bandwidth files and index.html)**. The files are written to `www\bandwidth\` as `1mb.bin`, `10mb.bin`, `100mb.bin` and `1000mb.bin`, and `www\index.html` is created with a download link for each one. Both are created locally and are not committed to git (see `.gitignore`).
 
 ## Folder layout
 
 ```
 load-test-target-server.ps1   the server and its window (the only script)
-www/                              default root folder; index.html is the download page
+www/                              default root folder; index.html is created by Prepare files (not in git)
 www/bandwidth/                    generated test files (ignored by git)
 certs/                            exported certificates (ignored by git)
 ```
