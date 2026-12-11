@@ -462,7 +462,7 @@ function Update-View {
     }
     else {
         $lblState.Text = 'Stopped'
-        $lblState.ForeColor = [System.Drawing.Color]::Silver
+        $lblState.ForeColor = [System.Drawing.Color]::FromArgb(130, 165, 210)
         $lblStats.Text = ''
     }
     $btnStart.Enabled = -not $running
@@ -972,12 +972,13 @@ $timer.Add_Tick({
 
 # ---------- dark theme ----------
 
-$ColBack   = [System.Drawing.Color]::FromArgb(32, 32, 32)
-$ColField  = [System.Drawing.Color]::FromArgb(48, 48, 52)
-$ColText   = [System.Drawing.Color]::FromArgb(235, 235, 235)
-$ColMuted  = [System.Drawing.Color]::FromArgb(165, 165, 165)
-$ColBorder = [System.Drawing.Color]::FromArgb(78, 78, 84)
-$ColHover  = [System.Drawing.Color]::FromArgb(66, 66, 72)
+# Dark blue theme: navy background, slightly lighter blue fields and borders, pale blue text.
+$ColBack   = [System.Drawing.Color]::FromArgb(12, 24, 44)
+$ColField  = [System.Drawing.Color]::FromArgb(20, 38, 68)
+$ColText   = [System.Drawing.Color]::FromArgb(230, 240, 255)
+$ColMuted  = [System.Drawing.Color]::FromArgb(130, 165, 210)
+$ColBorder = [System.Drawing.Color]::FromArgb(44, 74, 118)
+$ColHover  = [System.Drawing.Color]::FromArgb(32, 58, 96)
 
 $form.BackColor = $ColBack
 $form.ForeColor = $ColText
