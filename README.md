@@ -69,7 +69,7 @@ netsh http add urlacl url=http://IP-ADDRESS:8080/ user=DOMAIN\USER
 
 ## Bandwidth test files
 
-Press **Make bandwidth files**. The files are written to `www\bandwidth\` as `1mb.bin`, `10mb.bin`, `100mb.bin` and `1000mb.bin`, and the download page lists them. They are not committed to git (see `.gitignore`).
+Press **Prepare files (Bandwidth files and index.html)**. The files are written to `www\bandwidth\` as `1mb.bin`, `10mb.bin`, `100mb.bin` and `1000mb.bin`, and `www\index.html` is created with a download link for each one, in the app's dark blue theme. The bandwidth files are not committed to git (see `.gitignore`); `index.html` is.
 
 ## Folder layout
 

@@ -397,7 +397,7 @@ function Save-CertificateFile {
 # ---------- bandwidth test files (background job; progress goes to the log) ----------
 
 $SampleWriter = {
-    param($folder, $sizesMb, $log)
+    param($folder, $sizesMb, $log, $root)
     New-Item -ItemType Directory -Force -Path $folder | Out-Null
     $buffer = [byte[]]::new(1MB)
     $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
@@ -418,15 +418,78 @@ $SampleWriter = {
         }
     }
     finally { $rng.Dispose() }
+
+    # index.html in the web root: download links to the files above, in the app's dark blue theme.
+    $rows = ($sizesMb | ForEach-Object {
+        '<tr><td>{0} MB</td><td>{0}mb.bin</td><td><a class="btn" href="bandwidth/{0}mb.bin" download>Download</a></td></tr>' -f $_
+    }) -join "`n"
+    $logo = @'
+<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#142644" stroke="#2c4a76" stroke-width="2"/>
+  <path d="M12 44 A20 20 0 0 1 52 44" fill="none" stroke="#5fa8ff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M32 44 L44 26" stroke="#e6f0ff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="44" r="4.5" fill="#e6f0ff"/>
+</svg>
+'@
+    $template = @'
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web-Server Load Testing Tool - Downloads</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #0c182c; color: #e6f0ff; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem; }
+  header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  .sub { margin: .15rem 0 0; color: #82a5d2; }
+  .lead { color: #82a5d2; }
+  table { width: 100%; border-collapse: collapse; background: #142644; border: 1px solid #2c4a76; border-radius: 6px; }
+  th, td { text-align: left; padding: .65rem .8rem; border-bottom: 1px solid #2c4a76; }
+  th { font-size: .8rem; text-transform: uppercase; color: #82a5d2; }
+  tr:last-child td { border-bottom: 0; }
+  a { color: #5fa8ff; }
+  a.btn { display: inline-block; padding: .35rem .9rem; background: #203a60; border: 1px solid #2c4a76; color: #e6f0ff; border-radius: 4px; text-decoration: none; }
+  a.btn:hover { background: #2c4a76; }
+  .note { color: #82a5d2; font-size: .9rem; margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+{{LOGO}}
+<div>
+<h1>Web-Server Load Testing Tool</h1>
+<p class="sub">Download test files</p>
+</div>
+</header>
+<p class="lead">Random data, so compression cannot shorten the transfer. Click Download to start a file.</p>
+<table>
+<thead><tr><th>Size</th><th>File</th><th></th></tr></thead>
+<tbody>
+{{ROWS}}
+</tbody>
+</table>
+<p class="note">Server status: <a href="health">/health</a> &middot; <a href="stats">/stats</a></p>
+</main>
+</body>
+</html>
+'@
+    $html = $template.Replace('{{LOGO}}', $logo.Trim()).Replace('{{ROWS}}', $rows)
+    $indexPath = Join-Path $root 'index.html'
+    [System.IO.File]::WriteAllText($indexPath, $html, (New-Object System.Text.UTF8Encoding($false)))
+    $log.Enqueue("Created $indexPath")
 }
 
 function Start-Samples {
     if ($script:SampleJob) { Show-Message 'Bandwidth files are already being created.' 'Information'; return }
-    $folder = Join-Path $txtRoot.Text.Trim() 'bandwidth'
+    $root = $txtRoot.Text.Trim()
+    $folder = Join-Path $root 'bandwidth'
     $ps = [System.Management.Automation.PowerShell]::Create()
-    [void]$ps.AddScript($SampleWriter).AddArgument($folder).AddArgument(@(1, 10, 100, 1000)).AddArgument($script:LogQueue)
+    [void]$ps.AddScript($SampleWriter).AddArgument($folder).AddArgument(@(1, 10, 100, 1000)).AddArgument($script:LogQueue).AddArgument($root)
     $script:SampleJob = [pscustomobject]@{ PS = $ps; Handle = $ps.BeginInvoke() }
-    $script:LogQueue.Enqueue("Creating bandwidth files in $folder ...")
+    $script:LogQueue.Enqueue("Preparing files in $root ...")
 }
 
 # Called from the timer: reports errors and the end of the sample job.
@@ -852,10 +915,10 @@ $form.Controls.Add($txtPfxPass)
 $btnExport = New-Button 'Save certificate (.cer)' 275 198 190
 $form.Controls.Add($btnExport)
 
-$btnStart    = New-Button 'Start' 12 240
-$btnStop     = New-Button 'Stop' 132 240
-$btnOpen     = New-Button 'Open download page' 252 240 170
-$btnSamples  = New-Button 'Make bandwidth files' 432 240 156
+$btnStart    = New-Button 'Start' 12 240 86
+$btnStop     = New-Button 'Stop' 104 240 86
+$btnOpen     = New-Button 'Open download page' 196 240 140
+$btnSamples  = New-Button 'Prepare files (Bandwidth files and index.html)' 338 240 262
 $btnRelaunch = New-Button 'Relaunch as Administrator' 12 278 190
 foreach ($b in @($btnStart, $btnStop, $btnOpen, $btnSamples, $btnRelaunch)) { $form.Controls.Add($b) }
 
