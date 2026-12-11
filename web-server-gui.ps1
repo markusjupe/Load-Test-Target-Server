@@ -484,6 +484,7 @@ function Update-View {
     $btnPfx.Enabled = $pfxOn
     $txtPfxPass.Enabled = $pfxOn
     $btnExport.Enabled = $tlsOn
+    Set-EnabledLook
 }
 
 # ---------- charts and metrics ----------
@@ -1033,6 +1034,38 @@ $lblStats.ForeColor  = $ColMuted
 $lblFooter.ForeColor = $ColMuted
 $txtLog.BackColor = $ColField
 $txtLog.ForeColor = $ColText
+
+# Disabled controls get grey text so they read as unavailable (for example Relaunch when already elevated).
+$ColDisabled = [System.Drawing.Color]::FromArgb(158, 170, 190)
+
+# WinForms draws the text of a disabled flat button in the system grey and ignores ForeColor,
+# so a disabled button is painted here: same background and border, text in $ColDisabled.
+$DisabledButtonPaint = {
+    param($s, $e)
+    if ($s.Enabled) { return }
+    $g = $e.Graphics
+    $r = $s.ClientRectangle
+    $g.Clear($ColBack)
+    $pen = New-Object System.Drawing.Pen($ColBorder)
+    $g.DrawRectangle($pen, 0, 0, $r.Width - 1, $r.Height - 1)
+    $pen.Dispose()
+    $flags = [System.Windows.Forms.TextFormatFlags]::HorizontalCenter -bor [System.Windows.Forms.TextFormatFlags]::VerticalCenter
+    [System.Windows.Forms.TextRenderer]::DrawText($g, $s.Text, $s.Font, $r, $ColDisabled, $flags)
+}
+foreach ($c in $form.Controls) {
+    if ($c -is [System.Windows.Forms.Button]) { $c.Add_Paint($DisabledButtonPaint) }
+}
+
+function Set-EnabledLook {
+    foreach ($c in $form.Controls) {
+        if ($c -is [System.Windows.Forms.ButtonBase] -or $c -is [System.Windows.Forms.TextBoxBase] -or
+            $c -is [System.Windows.Forms.ComboBox] -or $c -is [System.Windows.Forms.NumericUpDown]) {
+            $want = if ($c.Enabled) { $ColText } else { $ColDisabled }
+            if ($c.ForeColor -ne $want) { $c.ForeColor = $want; $c.Invalidate() }
+        }
+    }
+}
+Set-EnabledLook
 
 # ---------- start-up ----------
 
