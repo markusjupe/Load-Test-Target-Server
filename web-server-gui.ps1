@@ -35,6 +35,9 @@ $CertFriendly  = 'web-server self-signed'
 
 if (-not ('WebStats' -as [type])) {
     Add-Type -TypeDefinition @'
+using System;
+using System.Diagnostics;
+using System.IO;
 using System.Threading;
 public static class WebStats {
     public static long Requests;
@@ -43,6 +46,44 @@ public static class WebStats {
     public static long Hit()  { return Interlocked.Increment(ref Requests); }
     public static long Fail() { return Interlocked.Increment(ref Errors); }
     public static long AddBytes(long n) { return Interlocked.Add(ref Bytes, n); }
+}
+
+// Bandwidth limiter shared by all workers: one global cap in bytes per second (0 = unlimited).
+// Every chunk reserves its share of time on one schedule, so the total stays at the cap.
+// Bytes are counted per chunk as they are sent, so the throughput graph moves during a slow download.
+public static class Limiter {
+    static readonly object Gate = new object();
+    static readonly Stopwatch Clock = Stopwatch.StartNew();
+    static double nextFree;
+    static long rate;
+    public static void SetRate(double mbPerSec) { Interlocked.Exchange(ref rate, (long)(mbPerSec * 1048576.0)); }
+    public static void Take(long n) {
+        long r = Interlocked.Read(ref rate);
+        if (r <= 0 || n <= 0) return;
+        double wait;
+        lock (Gate) {
+            double now = Clock.Elapsed.TotalSeconds;
+            // Allow up to 100 ms of catch-up: Windows often sleeps longer than asked (about 15 ms),
+            // and without this the schedule restarts from "now" and the average falls below the cap.
+            if (nextFree < now - 0.1) nextFree = now - 0.1;
+            wait = nextFree - now;
+            nextFree += (double)n / r;
+        }
+        if (wait > 0) Thread.Sleep(TimeSpan.FromSeconds(wait));
+    }
+    public static void CopyPaced(Stream src, Stream dst) {
+        byte[] buf = new byte[65536];
+        int n;
+        while ((n = src.Read(buf, 0, buf.Length)) > 0) { Take(n); dst.Write(buf, 0, n); WebStats.AddBytes(n); }
+    }
+    public static void WritePaced(byte[] data, Stream dst) {
+        for (int o = 0; o < data.Length; o += 65536) {
+            int n = Math.Min(65536, data.Length - o);
+            Take(n);
+            dst.Write(data, o, n);
+            WebStats.AddBytes(n);
+        }
+    }
 }
 '@
 }
@@ -124,12 +165,12 @@ $Worker = {
                 $fs = [IO.File]::OpenRead($file)
                 try {
                     $res.ContentLength64 = $fs.Length
-                    if ($req.HttpMethod -eq 'GET') { $fs.CopyTo($res.OutputStream); [void][WebStats]::AddBytes($fs.Length) }
+                    if ($req.HttpMethod -eq 'GET') { [Limiter]::CopyPaced($fs, $res.OutputStream) }
                 } finally { $fs.Dispose() }
             }
             elseif ($body) {
                 $res.ContentLength64 = $body.Length
-                if ($req.HttpMethod -eq 'GET') { $res.OutputStream.Write($body, 0, $body.Length); [void][WebStats]::AddBytes($body.Length) }
+                if ($req.HttpMethod -eq 'GET') { [Limiter]::WritePaced($body, $res.OutputStream) }
             }
         }
         catch {
@@ -325,6 +366,7 @@ function Invoke-Start {
     }
     try {
         $cert = if ($tls) { Get-TlsCertificate } else { $null }
+        [Limiter]::SetRate([double]$numLimit.Value)
         Start-ServerCore $bind $port $txtRoot.Text.Trim() $tls $cert ([int]$numWorkers.Value)
     }
     catch { Show-Message $_.Exception.Message 'Cannot start' 'Error' }
@@ -400,10 +442,12 @@ function Update-Samples {
 function Update-Log {
     $line = ''
     $count = 0
+    # The queue is always drained so it cannot grow; lines are only shown while logging is on.
     while ($count -lt 300 -and $script:LogQueue.TryDequeue([ref]$line)) {
-        $txtLog.AppendText($line + "`r`n")
+        if ($script:LogOn) { $txtLog.AppendText($line + "`r`n") }
         $count++
     }
+    if (-not $script:LogOn) { return }
     if ($txtLog.Lines.Count -gt 1000) { $txtLog.Lines = @($txtLog.Lines | Select-Object -Last 600) }
 }
 
@@ -811,6 +855,33 @@ $btnOpen     = New-Button 'Open download page' 252 240 170
 $btnSamples  = New-Button 'Make bandwidth files' 432 240 156
 $btnRelaunch = New-Button 'Relaunch as Administrator' 12 278 190
 foreach ($b in @($btnStart, $btnStop, $btnOpen, $btnSamples, $btnRelaunch)) { $form.Controls.Add($b) }
+
+# Bandwidth limit in MB/s (0 = unlimited). Can be changed while the server runs.
+$form.Controls.Add((New-Label 'Limit (MB/s):' 212 281))
+$numLimit = New-Object System.Windows.Forms.NumericUpDown
+$numLimit.Location = New-Object System.Drawing.Point(302, 278)
+$numLimit.Size = New-Object System.Drawing.Size(80, 23)
+$numLimit.DecimalPlaces = 1
+$numLimit.Increment = 0.5
+$numLimit.Minimum = 0
+$numLimit.Maximum = 10000
+$numLimit.Value = 0
+$numLimit.Add_ValueChanged({ [Limiter]::SetRate([double]$numLimit.Value) })
+$form.Controls.Add($numLimit)
+$form.Controls.Add((New-Label '0 = unlimited' 390 281))
+
+# Log output on/off. Hiding the log keeps the server running; lines logged while it is off are not shown later.
+$script:LogOn = $true
+$chkLog = New-Object System.Windows.Forms.CheckBox
+$chkLog.Text = 'Show log'
+$chkLog.Location = New-Object System.Drawing.Point(440, 346)
+$chkLog.AutoSize = $true
+$chkLog.Checked = $true
+$chkLog.Add_CheckedChanged({
+    $script:LogOn = $chkLog.Checked
+    $txtLog.Visible = $chkLog.Checked
+})
+$form.Controls.Add($chkLog)
 
 $lblState = New-Label '' 12 320
 $lblState.Font = New-Object System.Drawing.Font('Segoe UI', 11, [System.Drawing.FontStyle]::Bold)
