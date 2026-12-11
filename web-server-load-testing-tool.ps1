@@ -1,9 +1,9 @@
 #Requires -Version 5.1
 <#
-web-server-gui.ps1 - high-performance static web server with a Windows Forms window.
+web-server-load-testing-tool.ps1 - high-performance static web server with a Windows Forms window.
 Runs on Windows PowerShell 5.1 and on PowerShell 7 (Windows).
 
-  powershell -ExecutionPolicy Bypass -File .\web-server-gui.ps1
+  powershell -ExecutionPolicy Bypass -File .\web-server-load-testing-tool.ps1
 
 The server runs inside this window. Choose the listen address, port and root folder, optionally
 "Use HTTPS (TLS)", then press Start. Closing the window stops the server.

@@ -23,7 +23,7 @@ A high-performance static web server for Windows with a graphical control panel.
 | **Type** | Static web server with Windows Forms GUI (single PowerShell script) |
 | **Runs on** | Windows 10 / 11 with Windows PowerShell 5.1 (`powershell.exe`) or PowerShell 7 (`pwsh`) |
 | **Uses** | `System.Net.HttpListener`, runspace pool workers, WinForms, `netsh http` for HTTPS bindings |
-| **Script** | `web-server-gui.ps1` |
+| **Script** | `web-server-load-testing-tool.ps1` |
 
 ## Features
 
@@ -52,7 +52,7 @@ Only `GET` and `HEAD` are accepted; other methods return 405.
 ## Quick start
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\web-server-gui.ps1
+powershell -ExecutionPolicy Bypass -File .\web-server-load-testing-tool.ps1
 ```
 
 1. Choose **Listen on** (`127.0.0.1` works without Administrator rights).
@@ -86,7 +86,7 @@ Press **Prepare files (Bandwidth files and index.html)**. The files are written 
 ## Folder layout
 
 ```
-web-server-gui.ps1   the server and its window (the only script)
+web-server-load-testing-tool.ps1   the server and its window (the only script)
 www/                 default root folder; index.html is the download page
 www/bandwidth/       generated test files (ignored by git)
 certs/               exported certificates (ignored by git)
@@ -95,7 +95,7 @@ docs/                screenshots for this README
 
 ## Requirements and limits
 
-- Works in Windows PowerShell 5.1 and in PowerShell 7 on Windows. Run it with `pwsh -File .\web-server-gui.ps1` for PowerShell 7.
+- Works in Windows PowerShell 5.1 and in PowerShell 7 on Windows. Run it with `pwsh -File .\web-server-load-testing-tool.ps1` for PowerShell 7.
 - HTTPS and the Administrator relaunch are the parts least covered by testing so far.
 - The server runs in the window's process, so it stops when the window closes.
 - Written for a single machine; there is no authentication, so only publish what you intend to share.

@@ -1,36 +1,51 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>web-server - downloads</title>
+<title>Web-Server Load Testing Tool - Downloads</title>
 <style>
-  body { font-family: Segoe UI, Arial, sans-serif; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; color: #222; }
-  h1 { font-size: 1.6rem; }
-  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
-  th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid #ddd; }
-  th { font-size: .85rem; text-transform: uppercase; color: #666; }
-  a.button { display: inline-block; padding: .35rem .9rem; background: #1565c0; color: #fff; border-radius: 4px; text-decoration: none; }
-  a.button:hover { background: #0d47a1; }
-  .note { color: #666; font-size: .9rem; margin-top: 1.5rem; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #0c182c; color: #e6f0ff; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem; }
+  header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  .sub { margin: .15rem 0 0; color: #82a5d2; }
+  .lead { color: #82a5d2; }
+  table { width: 100%; border-collapse: collapse; background: #142644; border: 1px solid #2c4a76; border-radius: 6px; }
+  th, td { text-align: left; padding: .65rem .8rem; border-bottom: 1px solid #2c4a76; }
+  th { font-size: .8rem; text-transform: uppercase; color: #82a5d2; }
+  tr:last-child td { border-bottom: 0; }
+  a { color: #5fa8ff; }
+  a.btn { display: inline-block; padding: .35rem .9rem; background: #203a60; border: 1px solid #2c4a76; color: #e6f0ff; border-radius: 4px; text-decoration: none; }
+  a.btn:hover { background: #2c4a76; }
+  .note { color: #82a5d2; font-size: .9rem; margin-top: 1.5rem; }
 </style>
 </head>
 <body>
-<h1>Bandwidth test files</h1>
-<p>Random data, so compression cannot shorten the transfer. Click a link to download.</p>
-
+<main>
+<header>
+<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#142644" stroke="#2c4a76" stroke-width="2"/>
+  <path d="M12 44 A20 20 0 0 1 52 44" fill="none" stroke="#5fa8ff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M32 44 L44 26" stroke="#e6f0ff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="44" r="4.5" fill="#e6f0ff"/>
+</svg>
+<div>
+<h1>Web-Server Load Testing Tool</h1>
+<p class="sub">Download test files</p>
+</div>
+</header>
+<p class="lead">Random data, so compression cannot shorten the transfer. Click Download to start a file.</p>
 <table>
-  <thead>
-    <tr><th>File</th><th>Size</th><th></th></tr>
-  </thead>
-  <tbody>
-    <tr><td>1mb.bin</td><td>1 MB</td><td><a class="button" href="bandwidth/1mb.bin" download>Download</a></td></tr>
-    <tr><td>10mb.bin</td><td>10 MB</td><td><a class="button" href="bandwidth/10mb.bin" download>Download</a></td></tr>
-    <tr><td>100mb.bin</td><td>100 MB</td><td><a class="button" href="bandwidth/100mb.bin" download>Download</a></td></tr>
-    <tr><td>1000mb.bin</td><td>1000 MB</td><td><a class="button" href="bandwidth/1000mb.bin" download>Download</a></td></tr>
-  </tbody>
+<thead><tr><th>Size</th><th>File</th><th></th></tr></thead>
+<tbody>
+<tr><td>1 MB</td><td>1mb.bin</td><td><a class="btn" href="bandwidth/1mb.bin" download>Download</a></td></tr>
+<tr><td>10 MB</td><td>10mb.bin</td><td><a class="btn" href="bandwidth/10mb.bin" download>Download</a></td></tr>
+<tr><td>100 MB</td><td>100mb.bin</td><td><a class="btn" href="bandwidth/100mb.bin" download>Download</a></td></tr>
+<tr><td>1000 MB</td><td>1000mb.bin</td><td><a class="btn" href="bandwidth/1000mb.bin" download>Download</a></td></tr>
+</tbody>
 </table>
-
 <p class="note">Server status: <a href="health">/health</a> &middot; <a href="stats">/stats</a></p>
+</main>
 </body>
 </html>
